@@ -37,4 +37,3 @@ def delete_from_holdings(ticker):
     else:
         print(f"{ticker} not found in holdings.")
 
-delete_from_holdings("META")

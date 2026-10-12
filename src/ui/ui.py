@@ -38,8 +38,8 @@ while running:
         if event.type==pygame.MOUSEBUTTONDOWN:
             if INPUT_BOX.collidepoint(event.pos):
                 print("Input box clicked!")
-            else:
-                print("Clicked outside the input box.")
+                #start detecting key inputs, show on screen
+            
         
 
    
