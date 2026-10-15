@@ -81,24 +81,21 @@ def get_data(tickers):
     #print(summary.round(2).to_string())
     
 
-def get_mean(data):
-    """This is to get mean returns for whole portfolio weighted properly. 
-       Will then be converted to log CAGR form in a separate function"""
-    #weights={}
-    weighted_avg=0
-    i=0
-    for _, row in data.iterrows():
-        weighted_avg+=row["Arith mean (yearly) %"]*weights[i]
-        i+=1
-    return weighted_avg
+# def get_mean(data):
+#     """This is to get mean returns for whole portfolio weighted properly. 
+#        Will then be converted to log CAGR form in a separate function"""
+#     #weights={}
+#     weighted_avg=0
+#     i=0
+#     for _, row in data.iterrows():
+#         weighted_avg+=row["Arith mean (yearly) %"]*weights[i]
+#         i+=1
+#     return weighted_avg
 
 def convert_to_log_cagr(mean,stdv):
     """Convert arithmetic mean to log CAGR form"""
     CAGR=mean-((stdv**2)/2)
     return CAGR
-
-import numpy as np
-import pandas as pd
 
 def covariance_matrix(data, method="daily"):
     """Annual covariance matrix for the tickers in `data` (prices, one column per ticker).
@@ -119,11 +116,34 @@ def covariance_matrix(data, method="daily"):
 
     raise ValueError("method must be 'yearly' or 'daily'")
 
-def get_correlation_matrix():
-    pass  # Placeholder for future implementation
+def get_correlation_matrix(cov):
+    sigma = np.sqrt(np.diag(cov))          # std dev of each asset
+    corr = cov / np.outer(sigma, sigma)    # divide every cell by σᵢ·σⱼ
+    return corr
 
-def shock():
-    pass  # Placeholder for future implementation
+def shock(cov,method="yearly"):
+    n_sims, years = 10_000, 30
+    n_assets = cov.shape[0] #takes the number of rows in cov
+
+    """breaks down a symmetric, positive-definite matrix 
+    (like a covariance matrix) into a lower triangular matrix and its transpose
+    C=LLᵀ (cov=lower triangular x upper triangular), where L is lower
+    triangular. This is useful for generating correlated random variables."""
+
+    L = np.linalg.cholesky(cov.values) #return lower triangular matrix of cov
+
+    """Z is a 3D array of shape (n_sims, years, n_assets) filled with standard 
+    normal random variables. A cube of numbers. Picture x=simulations, y=years, z=assets. 
+    """
+
+    Z = np.random.standard_normal((n_sims, years, n_assets)) 
+
+    """generate a vector of random shocks for each asset, for each simulation, for each year.
+    The shocks are correlated according to the covariance matrix by multiplying by
+    lower triangular matrix L."""
+
+    shocks = Z @ L.T                                       # shape (n_sims, years, n_assets)
+    return shocks
         
     
 
