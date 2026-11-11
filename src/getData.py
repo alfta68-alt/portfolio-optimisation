@@ -78,6 +78,7 @@ def get_data(tickers):
 
     summary = pd.DataFrame(rows).T
     pd.set_option("display.width", 200)
+    return summary
     #print(summary.round(2).to_string())
     
 
