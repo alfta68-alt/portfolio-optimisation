@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
-from matplotlib.ticker import FuncFormatter, NullFormatter
+from matplotlib.ticker import FuncFormatter, MaxNLocator, NullFormatter
 
 # Everything below is YOUR code, reused from getData.py
 from getData import (
@@ -45,6 +45,16 @@ def build_price_table(ticker_list):
         except ValueError as err:
             print(f"Skipping {t}: {err}")
     return pd.DataFrame(closes)
+
+
+def compact_pounds(value, spacing):
+    units = ((1e12, "tn"), (1e9, "bn"), (1e6, "m"), (1e3, "k"), (1, ""))
+    for scale, suffix in units:
+        if abs(value) >= scale:
+            break
+    decimals = max(0, int(np.ceil(np.log10(scale / spacing))))
+    sign = "-" if value < 0 else ""
+    return f"{sign}£{abs(value) / scale:.{decimals}f}{suffix}"
 
 
 def main():
@@ -140,7 +150,11 @@ def main():
     ax2.hist(final[final <= cap], bins=80, color="tab:blue", alpha=0.7)
     ax2.axvline(np.median(final), color="navy", linewidth=2, label=f"Median £{np.median(final):,.0f}")
     ax2.axvline(np.percentile(final, 5), color="red", linestyle="--", label=f"5th pct £{np.percentile(final, 5):,.0f}")
-    ax2.xaxis.set_major_formatter(money)
+    locator = MaxNLocator(nbins=4)
+    ax2.xaxis.set_major_locator(locator)
+    ticks = locator.tick_values(*ax2.get_xlim())
+    spacing = ticks[1] - ticks[0]
+    ax2.xaxis.set_major_formatter(FuncFormatter(lambda value, _: compact_pounds(value, spacing)))
     ax2.set_xlabel(f"Portfolio value after {years} years (top 1% hidden)")
     ax2.set_ylabel("Number of simulations")
     ax2.set_title("Spread of final outcomes")
