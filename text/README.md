@@ -431,3 +431,89 @@ These are simplifications, not bugs, but they matter when reading the results.
 - **Constant risk.** Volatility and correlation are assumed fixed for 30 years, whereas in real crises assets tend to fall together.
 
 This is a learning and exploration tool, not financial advice. I'm not a financial advisor.
+
+
+---
+
+## 9. Mathematics used in `src/optimise.ipynb`
+
+Run the notebook cells in order from `src`. It uses the original project's NumPy, pandas, yfinance and matplotlib dependencies. SciPy is used only by the offline test script. `sigma` remains an annual variance cap, so `0.025` corresponds to approximately 15.81% annual volatility.
+
+### Original data and objective
+
+`optimise_portfolio` calls `get_data(tickers)` and takes `Arith mean (yearly) %`, divided by 100, as the expected annual return vector. It calls `covariance_matrix(build_price_table(tickers), method="daily")` for annual covariance and orders its rows and columns by the original ticker list. These inputs are fetched once per optimisation and held fixed throughout DFS. Their original estimation methods and date defaults are retained.
+
+$$
+\max_w \mu^\top w \quad\text{subject to}\quad
+\mathbf1^\top w=1,\quad w_i\ge0,\quad w^\top\Sigma w\le\texttt{sigma}.
+$$
+
+### Original branch calculation
+
+`solve_branch` applies your original algebra to each active subset. Excluded weights are fixed at zero. Let the symbols below refer to the active means and covariance submatrix.
+
+$$
+\mathcal L=\mu^\top w-\gamma(\mathbf1^\top w-1)
+-\lambda(w^\top\Sigma w-\texttt{sigma})+\eta^\top w.
+$$
+
+$$
+A=\mathbf1^\top\Sigma^{-1}\mathbf1,\quad
+B=\mu^\top\Sigma^{-1}\mathbf1,\quad
+C=\mu^\top\Sigma^{-1}\mu.
+$$
+
+For the binding-risk branch, calculate
+
+$$
+a=A^2\texttt{sigma}-A,\quad b=2B-2AB\texttt{sigma},\quad
+c=\texttt{sigma} B^2-C,\quad
+\gamma_{1,2}=\frac{-b\pm\sqrt{b^2-4ac}}{2a}.
+$$
+
+For each root, calculate \(\lambda=(B-A\gamma)/2\). Select a positive multiplier, then calculate
+
+$$
+w=\frac{\Sigma^{-1}(\mu-\gamma\mathbf1)}{2\lambda}.
+$$
+
+A cap below the branch minimum variance \(1/A\) makes that branch infeasible. Equal-return branches use the minimum-variance weights \(\Sigma^{-1}\mathbf1/A\) and a zero risk multiplier. Before DFS, single-asset portfolios are checked against the full KKT system to handle slack-risk maximum-return solutions.
+
+### DFS and backtracking
+
+`re_trial` keeps active original indices on a stack. It branches on currently negative weights, explores the most negative first, and backtracks after a feasible candidate fails KKT. A visited set avoids duplicate subsets. Parent indices, weights and statuses are recorded in `search_history`. Restoring a parent automatically restores its asset universe. The original ticker list is preserved.
+
+There is no default node limit. An optional `max_nodes` limit raises an error if reached without certification. Singular covariance, a degenerate minimum-variance boundary or numerical failure can leave a branch unsupported. The search tries other pending branches, but raises an explicit error if no certified result is found. These cases use no alternate solver.
+
+### KKT checks
+
+`check_kkt` first checks the budget, long-only and variance inequalities. It then calculates
+
+$$
+m_i=\mu_i-2\lambda(\Sigma w)_i,\qquad
+\eta_i=\gamma-m_i.
+$$
+
+It checks the following complete system,
+
+$$
+\mathbf1^\top w=1,\quad w_i\ge0,\quad w^\top\Sigma w\le V_{\max},
+$$
+$$
+\lambda\ge0,\quad\eta_i\ge0,\quad
+\mu_i-2\lambda(\Sigma w)_i-\gamma+\eta_i=0,
+$$
+$$
+\lambda(V_{\max}-w^\top\Sigma w)=0,\qquad\eta_iw_i=0.
+$$
+
+Stationarity holds by construction when recovering \(\eta\). Its sign and complementary-slackness checks test whether those recovered multipliers are valid. Equivalently, a positive-weight asset requires \(m_i=\gamma\), and a zero-weight asset requires \(m_i\le\gamma\). The default absolute tolerance is `1e-7` for each residual. The returned diagnostics show which conditions failed. Numerical checks establish optimality to the chosen accuracy. Exact KKT conditions are sufficient for global optimality because covariance is positive semidefinite and the objective is linear.
+
+
+### Outputs
+
+`optimise_portfolio(tickers, sigma)` retains the `(W, lambda_, gamma)` return pattern, with a full column vector including excluded zeros. `return_details=True` returns weights, original inputs, expected return, variance, volatility, KKT diagnostics and the DFS trace. Optional `mu` and `cov` allow offline demos using both supplied arrays.
+
+`display_portfolio` reports expected return \(\mu^\top w\), variance \(w^\top\Sigma w\), and volatility \(\sqrt{w^\top\Sigma w}\). Every returned portfolio passes the full KKT check within the requested tolerance. The notebook assumes valid input data and nonsingular covariance for its inverse-based branches. It retains the original quoted currencies and historical estimation approach.
+
+Run `python src/test_optimise.py` to reproduce the offline checks. Live Yahoo downloads have not been verified in this review.
