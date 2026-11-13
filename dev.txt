@@ -1,0 +1,35 @@
+#-------Intro----------#
+
+This project initally started as, what I thought would be, a small side task for me to learn the 
+basics of simulating outcomes using a monte carlo simulation by taking a singular equity and 
+finding the probabilities that it would be at different prices over a set time period. However as 
+i continued i realised there could actually be a very good real world application for software 
+like this both for myself personally and for others. 
+
+#-------Reason--------#
+
+Thats when i decided that instead of 1 singular stock i was going to model an entire portfolio 
+to predict the outcome of it given a set time frame. For some reason, maybe due to extra eagerness 
+and boredom, i decided that rather than learning the theory first like a regular person i would 
+learn as i went. I'm still yet to decide if this was more or less efficient than if i was to learn 
+first however it did mean that the overall programming process took longer as i had to take time to 
+familiarise myself with maths that i had never encountered before.
+
+#-------Development+learning-------#
+Stage 1: projection
+My initial basic understanding of the project was this: get the mean, standard deviation and a random variable.
+Whilst this wasnt wrong, it could definitely be broken down into smaller stages. Using AI i was able to
+get a better understanding of what i would have to begin solving this problem. It first gave me 2 things i had 
+never heard of before: a covariance matrix, a "shock" factor. Thus began the journey into learning the math.
+I first learned what a covariance matrix actually was before finding out python has a function to generate one 
+given the data. I pulled historical prices with yfinance, converted them to daily log returns, and used the .cov()
+method to return the covariance matrix.
+
+The next task was to figure out how to generate "correlated random shocks". The method that was reccomended to me
+(by everyones favourite AI Claude) was to use Cholesky decomposition: the process of breaking a matrix down into 2 
+separate matricies where when multiplied gives the original matrix. We take the lower triangular matrix amd multiply 
+it by a vector of random normals (numbers drawn from a dsitribution where mean is 0 stdv is 1) to give random correlated
+shocks.
+
+These were the 2 biggest components for first projection the outcome of the portfolio
+
