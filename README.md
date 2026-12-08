@@ -22,9 +22,8 @@ The chart shows the range of simulated values by year, the distribution of endin
 
 ## Optimise an allocation
 
-1. From the repository root, run `cd src` and then `python -m notebook`.
-2. Open [`optimise.ipynb`](src/optimise.ipynb). Set its ticker list and annual variance cap `sigma` in the first code cell. Variance is volatility squared, so the default `0.025` corresponds to about 15.81% annual volatility.
-3. Run the cells in order. The live example prints the calculated weights, expected annual return, annual variance, annual volatility and the optimality check. The simulation reads its own weights from `getData.py`. Copy any weights you want to simulate into that file and match them to the ticker order.
+1. Open [`optimise.ipynb`](src/optimise.ipynb). Set its ticker list and annual variance cap `sigma` in the first code cell. Variance is volatility squared, so the default `0.025` corresponds to about 15.81% annual volatility.
+2. Run the cells in order. The live example prints the calculated weights, expected annual return, annual variance, annual volatility and the optimality check. The simulation reads its own weights from `getData.py`. Copy any weights you want to simulate into that file and match them to the ticker order.
 
 For an offline example, run the notebook's imports and function definitions, skip the live-data cell and run the **Offline demonstration** at the bottom. It supplies its own returns and covariance matrix.
 
