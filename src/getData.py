@@ -5,9 +5,9 @@ import yfinance as yf
     for now use temporary hardcoded tickers and weights to get the mean returns for the portfolio."""
 
 tickers = ["VWRP.L", "META", "VST", "AMD", "MSFT", "NVDA", "ASML", "PLTR", "BC94.L"]
-weights = [50,10,10,5,5,5,5,5,5]
+weights = [76.516813,0,2.555799,4.143724,4.737224,7.610569,0,4.435871,0]
 
-def get_stock_data(ticker, start="2016-01-01", end="2026-10-01"):
+def get_stock_data(ticker, start="2016-01-01", end="2026-11-01"):
     """Get stock data from Yahoo Finance, auto-adjusted for splits/dividends"""
     df = yf.download(ticker, start=start, end=end, auto_adjust=True, progress=False)
     if df.empty:
@@ -123,7 +123,7 @@ def get_correlation_matrix(cov):
     return corr
 
 def shock(cov,method="yearly"):
-    n_sims, years = 10_000, 30
+    n_sims, years = 10_000, 10
     n_assets = cov.shape[0] #takes the number of rows in cov
 
     """breaks down a symmetric, positive-definite matrix 

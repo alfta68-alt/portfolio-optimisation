@@ -29,9 +29,9 @@ from getData import (
 # ----------------------------- settings you can change -----------------------------
 START_VALUE = 7000  # pretend starting pot (in £)
 TRADING_DAYS = 252        # trading days in a year
-SEED = 42                 # fixes the "random" numbers so results are repeatable; set None for fresh randomness
+SEED = None                # fixes the "random" numbers so results are repeatable; set None for fresh randomness
 LOG_SCALE = True          # log-scaled money axis makes the fan chart easier to read
-SAMPLE_PATHS = 40         # how many individual example futures to draw faintly
+SAMPLE_PATHS = 1000         # how many individual example futures to draw faintly
 OUTPUT_PNG = "monte_carlo_results.png"
 # -----------------------------------------------------------------------------------
 
