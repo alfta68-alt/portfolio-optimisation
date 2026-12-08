@@ -23,17 +23,17 @@ The chart shows the range of simulated values by year, the distribution of endin
 ## Optimise an allocation
 
 1. Open [`optimise.ipynb`](src/optimise.ipynb). Set its ticker list and annual variance cap `sigma` in the first code cell. Variance is volatility squared, so the default `0.025` corresponds to about 15.81% annual volatility.
-2. Run the cells in order. The live example prints the calculated weights, expected annual return, annual variance, annual volatility and the optimality check. The simulation reads its own weights from `getData.py`. Copy any weights you want to simulate into that file and match them to the ticker order.
+2. Run the cells in order. The live example reports tickers with missing or insufficient Yahoo Finance data and calculates weights for the remaining tickers. It also prints the expected annual return, annual variance, annual volatility and the optimality check. The simulation reads its own weights from `getData.py`. Copy any weights you want to simulate into that file and match them to the ticker order.
 
 For an offline example, run the notebook's imports and function definitions, skip the live-data cell and run the **Offline demonstration** at the bottom. It supplies its own returns and covariance matrix.
 
 ## Limitations
 
 - **Past returns do not indicate future gains.** Both workflows estimate inputs from historical prices. The simulated percentiles and the optimiser's expected returns describe the model and depend on the chosen data window.
-- **History may be short.** Covariance and the simulator's return estimates use dates shared by all included tickers. A newer listing or gaps in downloaded prices can shorten that history. Even a zero-weight ticker can affect this if it remains in the simulator's ticker list. The default download window ends on 1 November 2026, with the end date excluded.
+- **History may be short.** Covariance and the simulator's return estimates use dates shared by all included tickers. A newer listing or gaps in downloaded prices can shorten that history. Even a zero-weight ticker can affect this if it remains in the simulator's ticker list. The download window is set in `get_stock_data()`, with the end date excluded.
 - **Risk changes over time.** The simulator assumes the same estimated returns, volatility and correlations each year, with independent draws across years and normally distributed log-return shocks. This can understate the chance of extreme moves and sustained downturns.
 - **The model simplifies investing costs and cash flows.** It assumes annual rebalancing at no cost and omits fees, taxes, inflation, contributions and withdrawals. Prices are used in their quoted currencies without modelling exchange rates, even though the charts use the pound symbol.
-- **The calculations need usable price data and covariance.** The optimiser's live workflow needs data for every listed ticker and may fail when the variance cap is infeasible, covariance is singular, or the cap hits a numerical boundary. The simulator's Cholesky calculation needs a positive-definite covariance matrix.
+- **The calculations need usable price data and covariance.** The live optimiser skips the calculation if no tickers remain or they have fewer than three shared closing-price observations. It may fail when the variance cap is infeasible, covariance is singular, or the cap hits a numerical boundary. The simulator's Cholesky calculation needs a positive-definite covariance matrix.
 
 ## How the features work
 
