@@ -18,7 +18,7 @@ On Windows, use `py` in place of `python` if your installation uses the Python l
 2. Set `START_VALUE` in [`src/monte_carlo.py`](src/monte_carlo.py) and the simulation count and horizon in `shock()` in `getData.py` if desired. The defaults are £7,000, 10,000 paths and 10 years. Set `SEED` to an integer to repeat the random draws with the same inputs.
 3. Run `python src/monte_carlo.py` from the repository root. The script prints its historical inputs and simulated results, saves `monte_carlo_results.png` in the current directory and opens the plot if a graphical backend is available.
 
-The chart shows the range of simulated values by year, the distribution of ending values and the historical correlations between holdings. The repository includes an [example chart](monte_carlo_results.png).
+The chart shows the range of simulated values by year, the distribution of ending values and the historical correlations between holdings.
 
 ## Optimise an allocation
 

@@ -1,2 +1,0 @@
-build price table instead of repeatedluy download data for get_data
-if cov uninvertable we fucked
