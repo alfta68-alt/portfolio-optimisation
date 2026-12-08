@@ -1,6 +1,6 @@
 # Historical prices, returns and risk estimates
 
-[`getData.py`](../src/getData.py) holds the simulation's ticker list and weights and provides the historical data used by both workflows. `get_stock_data()` downloads prices from Yahoo Finance through yfinance, requests adjustments for splits and dividends, and flattens the column labels so the caller can access `Close`. It raises `ValueError` if the download returns an empty table. The defaults request data from 1 January 2016 up to 1 November 2026, excluding the end date.
+[`getData.py`](../src/getData.py) holds the simulation's ticker list and weights and provides the historical data used by both workflows. `get_stock_data()` downloads prices from Yahoo Finance through yfinance, requests adjustments for splits and dividends, and flattens the column labels so the caller can access `Close`. It raises `ValueError` if the download supplies no usable closing prices. The date window comes from the function's `start` and `end` arguments, with the end date excluded.
 
 ## Returns per holding
 
@@ -12,7 +12,7 @@
 
 ## How holdings move together
 
-`build_price_table()` in [`monte_carlo.py`](../src/monte_carlo.py) puts each ticker's adjusted closes in a separate column. `covariance_matrix()` keeps only dates with data for every included ticker. By default it calculates the covariance of daily returns and multiplies it by 252 to express it on an annual scale. The optional `yearly` method uses returns between successive year-end closes. Both live workflows use the daily method.
+`build_price_table()` in [`monte_carlo.py`](../src/monte_carlo.py) puts each ticker's adjusted closes in a separate column. The optimiser gets its summary and price table from the same downloads through `get_data()`. `covariance_matrix()` keeps only dates with data for every included ticker. By default it calculates the covariance of daily returns and multiplies it by 252 to express it on an annual scale. The optional `yearly` method uses returns between successive year-end closes. Both live workflows use the daily method.
 
 The covariance matrix gives each holding's variance on the diagonal. Its other entries measure how pairs of holdings move together. `get_correlation_matrix()` divides each covariance by the product of the two holdings' volatilities, giving a scale from −1 to +1. Positive correlation means the holdings have tended to move in the same direction, and negative correlation means they have tended to move in opposite directions. A value near zero indicates little linear relationship in the sample.
 

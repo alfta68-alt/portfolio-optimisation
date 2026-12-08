@@ -4,15 +4,20 @@ import yfinance as yf
 """When user inputs tickers and weights this will be stored as a 2d array in the form of [[ticker, weight], ...]
     for now use temporary hardcoded tickers and weights to get the mean returns for the portfolio."""
 
-tickers = ["VWRP.L", "META", "VST", "AMD", "MSFT", "NVDA", "ASML", "PLTR", "BC94.L"]
+tickers = ["abvc5", "META", "VST", "AMD", "MSFT", "NVDA", "ASML", "PLTR", "BC94.L"]
 weights = [76.516813,0,2.555799,4.143724,4.737224,7.610569,0,4.435871,0]
 
-def get_stock_data(ticker, start="2016-01-01", end="2026-11-01"):
+def get_stock_data(ticker, start="2016-01-01", end="2026-12-08"):
     """Get stock data from Yahoo Finance, auto-adjusted for splits/dividends"""
     df = yf.download(ticker, start=start, end=end, auto_adjust=True, progress=False)
     if df.empty:
-        raise ValueError(f"No data for {ticker}")
+        raise ValueError("No price data returned by Yahoo Finance.")
     df.columns = df.columns.get_level_values(0)  # flatten (Price, Ticker) -> Price
+    if "Close" not in df:
+        raise ValueError("No closing prices returned by Yahoo Finance.")
+    df = df.dropna(subset=["Close"])
+    if df.empty:
+        raise ValueError("No usable closing prices returned by Yahoo Finance.")
     return df
 
 
@@ -48,19 +53,19 @@ def annualised_volatility(daily_returns, trading_days=252):
     return std_dev(daily_returns) * np.sqrt(trading_days)
 
 
-def get_data(tickers):
-    """Get stock data for a list of tickers and print a summary of statistics.
-       Starts from start data and returns a DataFrame with the summary statistics
-       for each ticker until end data"""
-
-    #tickers = ["VWRP.L", "META", "VST", "AMD", "MSFT", "NVDA", "ASML", "PLTR", "BC94.L"]
+def get_data(tickers, *, return_prices=False):
+    """Return summary statistics, optionally with the matching closing price table."""
     rows = {}
+    closes = {}
 
     for ticker in tickers:
         try:
             data = get_stock_data(ticker)
         except ValueError as e:
-            print(e)
+            print(f"Skipping {ticker}: {e}")
+            continue
+        if len(data) < 2:
+            print(f"Skipping {ticker}: Yahoo Finance returned fewer than two closing prices.")
             continue
 
         yearly = get_yearly_returns(data)
@@ -75,11 +80,14 @@ def get_data(tickers):
             "Std dev (daily) %": std_dev(daily) * 100,
             "Ann. volatility %": annualised_volatility(daily) * 100,
         }
+        if return_prices:
+            closes[ticker] = data["Close"]
 
     summary = pd.DataFrame(rows).T
     pd.set_option("display.width", 200)
+    if return_prices:
+        return summary, pd.DataFrame(closes)
     return summary
-    #print(summary.round(2).to_string())
     
 
 # def get_mean(data):
